@@ -67,7 +67,7 @@ test("Henrik's name in the lunch committee plays the grill scene", () => {
   const henrik = JSON.parse(readFileSync("public/committee-data.json", "utf8")).lunch.members.find(m => m.name === "Henrik Buck Christoffersen");
   assert.equal(henrik.scene, "grill");
   assert.match(readFileSync("public/committee.js", "utf8"), /grill-scene\.js/);
-  for (const f of ["henrik-top", "henrik-jaw", "herman-top", "herman-jaw"]) {
+  for (const f of ["henrik-top", "henrik-jaw", "herman-top", "herman-jaw", "sondre-top", "sondre-jaw"]) {
     assert.ok(readFileSync(`public/crew/${f}.png`).length > 1000, f);
   }
   assert.match(readFileSync("public/grill-scene.js", "utf8"), /export async function playGrillScene/);

@@ -20,6 +20,7 @@ const CSS = `
 @keyframes grill-flame { to { transform: scaleY(1.35); } }
 #g-h-top { transform-origin: 50px -122px; }
 #g-m-top { transform-origin: 54px -126px; }
+#g-s-top { transform-origin: 55px -116px; }
 #g-h-head { transform-origin: 0 -170px; }
 #g-door { transform-origin: 740px 280px; }
 `;
@@ -149,6 +150,34 @@ const MARKUP = `
     </g>
   </g>
 
+
+  <!-- Sondre (feet at 0,0) – films everything -->
+  <g id="g-sondre" filter="url(#g-cut)" style="transform: translate(760px, 400px); opacity: 0">
+    <g id="g-s-in">
+      <rect x="-36" y="-22" width="28" height="18" fill="#2b2b33"/><rect x="8" y="-22" width="28" height="18" fill="#2b2b33"/>
+      <ellipse cx="-24" cy="-4" rx="19" ry="7" fill="#3b2a1e"/><ellipse cx="24" cy="-4" rx="19" ry="7" fill="#3b2a1e"/>
+      <path d="M-47,-92 L47,-92 L57,-20 L-57,-20 Z" fill="#4f6f95"/>
+      <path d="M-22,-92 L0,-74 L22,-92 L14,-98 L0,-86 L-14,-98 Z" fill="#3e5a7c"/>
+      <line x1="0" y1="-76" x2="0" y2="-22" stroke="#3e5a7c" stroke-width="2.5"/>
+      <g fill="#dfe6ee"><circle cx="4" cy="-64" r="2.2"/><circle cx="4" cy="-48" r="2.2"/><circle cx="4" cy="-32" r="2.2"/></g>
+      <g stroke="#4f6f95" stroke-width="17" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <polyline points="47,-84 60,-40"/><polyline points="-47,-84 -78,-120 -70,-150"/>
+      </g>
+      <circle cx="60" cy="-36" r="9" fill="#f0c4a8"/>
+      <g id="g-phone" transform="translate(-70 -160) rotate(-8)">
+        <rect x="-14" y="-24" width="28" height="46" rx="5" fill="#111"/><rect x="-11" y="-20" width="22" height="36" rx="2" fill="#2f6fd6"/>
+        <circle id="g-rec" cx="6" cy="-14" r="3.5" fill="#ff2a2a"/>
+        <circle cx="0" cy="12" r="9" fill="#f0c4a8"/>
+      </g>
+      <g id="g-s-head">
+        <rect x="-34" y="-127" width="76" height="11" rx="5" fill="#2a0606"/>
+        <image href="crew/sondre-jaw.png" x="-65" y="-255" width="130" height="173"/>
+        <g id="g-s-top"><image href="crew/sondre-top.png" x="-65" y="-255" width="130" height="173"/></g>
+      </g>
+    </g>
+  </g>
+  <circle id="g-flash" cx="621" cy="226" r="40" fill="#fff" opacity="0"/>
+
   <!-- sausages (on top so they can fly) -->
   <g id="g-sausages" filter="url(#g-cut)">
     <use href="#g-sausage" class="g-s" style="transform: translate(282px, 236px) rotate(-70deg)"/>
@@ -167,16 +196,22 @@ const MARKUP = `
       <tspan x="405" y="64">Mmm… kokte Gilde</tspan><tspan x="405" y="85">grillpølser 🤤</tspan></text>
   </g>
   <g id="g-b2" opacity="0" filter="url(#g-cut)">
-    <rect x="452" y="12" width="236" height="84" rx="16" fill="#ffd23f" stroke="#111" stroke-width="3"/>
-    <polygon points="606,94 626,94 612,116" fill="#ffd23f" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="604" y="90" width="24" height="6" fill="#ffd23f"/>
+    <rect x="420" y="12" width="236" height="84" rx="16" fill="#ffd23f" stroke="#111" stroke-width="3"/>
+    <polygon points="560,94 580,94 568,116" fill="#ffd23f" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="558" y="90" width="24" height="6" fill="#ffd23f"/>
     <text font-family="Unbounded, sans-serif" font-weight="900" font-size="14" text-anchor="middle" fill="#111">
-      <tspan x="570" y="38">HENRIK?! KOKER</tspan><tspan x="570" y="60">du GILDE</tspan><tspan x="570" y="82">grillpølser?!</tspan></text>
+      <tspan x="538" y="38">HENRIK?! KOKER</tspan><tspan x="538" y="60">du GILDE</tspan><tspan x="538" y="82">grillpølser?!</tspan></text>
   </g>
   <g id="g-b3" opacity="0" filter="url(#g-cut)">
     <rect x="262" y="40" width="226" height="58" rx="16" fill="#fff" stroke="#111" stroke-width="3"/>
     <polygon points="384,96 404,96 396,116" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="382" y="92" width="24" height="6" fill="#fff"/>
     <text font-family="Unbounded, sans-serif" font-weight="800" font-size="14" text-anchor="middle" fill="#111">
       <tspan x="375" y="64">It's not what</tspan><tspan x="375" y="85">it looks like!!</tspan></text>
+  </g>
+  <g id="g-b4" opacity="0" filter="url(#g-cut)">
+    <rect x="560" y="44" width="196" height="64" rx="16" fill="#fff" stroke="#111" stroke-width="3"/>
+    <polygon points="660,106 680,106 668,128" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round"/><rect x="658" y="102" width="24" height="6" fill="#fff"/>
+    <text font-family="Unbounded, sans-serif" font-weight="800" font-size="14" text-anchor="middle" fill="#111">
+      <tspan x="658" y="70">Jeg har ALT</tspan><tspan x="658" y="92">på film 📱</tspan></text>
   </g>
 </svg>
 <div class="grill-grain"></div>
@@ -199,8 +234,8 @@ export async function playGrillScene() {
 
   const $ = id => root.querySelector("#" + id);
   // Fit the action (x ~205-685) on narrow screens; wide screens show the whole scene.
-  const asp = innerWidth / innerHeight, w = Math.max(480, Math.min(800, 450 * asp)), h = Math.max(450, w / asp);
-  $("g-svg").setAttribute("viewBox", `${Math.max(0, Math.min(800 - w, 445 - w / 2))} ${450 - h} ${w} ${h}`);
+  const asp = innerWidth / innerHeight, w = Math.max(580, Math.min(800, 450 * asp)), h = Math.max(450, w / asp);
+  $("g-svg").setAttribute("viewBox", `${Math.max(0, Math.min(800 - w, 470 - w / 2))} ${450 - h} ${w} ${h}`);
 
   const A = [];
   const a = (el, kf, o) => { const x = el.animate(kf, { fill: "forwards", ...o }); A.push(x); return x; };
@@ -231,7 +266,7 @@ export async function playGrillScene() {
   // 2. door bursts open, Herman steps in
   a($("g-door"), [{ transform: "scaleX(1)" }, { transform: "scaleX(.12)" }], { delay: 1700, duration: 200, easing: "steps(2)" });
   pop($("g-herman"), 1850);
-  a($("g-herman"), [{ transform: P(700, 400) }, { transform: P(600, 400) }], { delay: 1850, duration: 600, easing: "steps(5)" });
+  a($("g-herman"), [{ transform: P(700, 400) }, { transform: P(560, 400) }], { delay: 1850, duration: 600, easing: "steps(6)" });
   a($("g-m-in"), hold("translateY(0) rotate(-5deg)", "translateY(-10px) rotate(5deg)"), { delay: 1850, duration: 240, iterations: 2.5, fill: "none" });
 
   // 3. "HENRIK?! KOKER du GILDE grillpølser?!" – point and flap
@@ -247,7 +282,7 @@ export async function playGrillScene() {
   const flights = [
     [[200, 120, 300], [150, 392, 540]],
     [[320, 60, 400], [400, 390, 720]],
-    [[480, 40, 520], [600, 142, 730]],     // Herman's head
+    [[470, 40, 520], [560, 142, 730]],     // Herman's head
     [[380, 90, 200], [250, 391, 600]],
   ];
   sausages.forEach((s, k) => {
@@ -265,6 +300,17 @@ export async function playGrillScene() {
     { transform: "scaleX(-1)", offset: .75 }, { transform: "scaleX(-1)", offset: 1 }], { delay: 3950, duration: 1000, fill: "none" });
   a($("g-sweat"), [{ opacity: 0, transform: "translateY(0)" }, { opacity: 1, transform: "translateY(0)", offset: .1 }, { opacity: 1, transform: "translateY(40px)" }],
     { delay: 3950, duration: 1100, easing: "steps(5)" });
+
+  // Sondre sneaks in behind Herman, phone up, recording
+  pop($("g-sondre"), 2600);
+  a($("g-sondre"), [{ transform: P(760, 400) }, { transform: P(690, 400) }], { delay: 2600, duration: 400, easing: "steps(3)" });
+  a($("g-s-in"), hold("translateY(0) rotate(-4deg)", "translateY(-8px) rotate(4deg)"), { delay: 2600, duration: 200, iterations: 2, fill: "none" });
+  a($("g-rec"), [{ opacity: 1, offset: 0 }, { opacity: 1, offset: .5 }, { opacity: 0, offset: .5 }, { opacity: 0, offset: 1 }], { delay: 2600, duration: 600, iterations: 7, fill: "none" });
+
+  // 6. Sondre's punchline – with a phone-camera flash
+  a($("g-flash"), [{ opacity: 0 }, { opacity: .95, offset: .2 }, { opacity: 0 }], { delay: 5150, duration: 300 });
+  showFor($("g-b4"), 5200, 1250);
+  flap($("g-s-top"), 5200, 6, 190);
 
   await Promise.all(A.map(x => x.finished));
   await new Promise(r => setTimeout(r, 250));
