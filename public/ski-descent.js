@@ -1,16 +1,19 @@
-const downhillTime = 3050;
-const landingTime = 1050;
+const downhillTime = 2480;
+const jumpTime = 480;
+const impactTime = 560;
 
 export async function playSkiDescent(swap) {
   const overlay = document.getElementById("ski-descent");
-  const scene = overlay.querySelector(".ski-scene");
+  const hill = overlay.querySelector(".ski-hill");
   const skier = overlay.querySelector(".ski-character");
+  const impact = overlay.querySelector(".ski-impact");
+  const infoTab = document.querySelector('nav a[href="#info"]');
   const skipButton = overlay.querySelector(".ski-skip");
   let deadline;
   let ready;
   try {
     ready = await Promise.race([
-      Promise.all([scene.querySelector("img"), skier].map(image => image.decode())).then(() => true),
+      skier.querySelector("img").decode().then(() => true),
       new Promise(resolve => { deadline = setTimeout(() => resolve(false), 850); })
     ]);
   } catch {
@@ -19,13 +22,6 @@ export async function playSkiDescent(swap) {
     clearTimeout(deadline);
   }
   if (!ready) return swap();
-
-  let revealed = false;
-  function revealInfo() {
-    if (revealed) return;
-    revealed = true;
-    swap();
-  }
 
   const events = new AbortController();
   const skipped = new Promise(resolve => {
@@ -43,43 +39,86 @@ export async function playSkiDescent(swap) {
     finished.catch(() => {});
     return finished;
   };
+  const endOf = finished => Promise.race([finished.then(() => false), skipped]);
+  function tabCenter() {
+    const rect = infoTab.getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  }
 
-  overlay.style.setProperty("--ski-duration", `${downhillTime}ms`);
   overlay.hidden = false;
   skipButton.focus({ preventScroll: true });
   try {
     const { clientWidth: width, clientHeight: height } = overlay;
     const { offsetWidth: skierWidth, offsetHeight: skierHeight } = skier;
-    const pose = (x, y, scale, angle) => ({
-      transform: `translate(${x - skierWidth / 2}px, ${y - skierHeight / 2}px) rotate(${angle}deg) scale(${scale})`
+    const target = tabCenter();
+    const start = { x: Math.max(10, target.x - width * 0.54), y: height * 0.24 };
+    const lip = { x: target.x - Math.min(width * 0.14, 105), y: target.y - 106 };
+    const runs = [
+      start,
+      { x: start.x + (lip.x - start.x) * 0.26, y: start.y + (lip.y - start.y) * 0.18 },
+      { x: start.x + (lip.x - start.x) * 0.57, y: start.y + (lip.y - start.y) * 0.55 },
+      { x: start.x + (lip.x - start.x) * 0.80, y: start.y + (lip.y - start.y) * 0.84 },
+      lip
+    ];
+    const underside = [...runs].reverse().map(({ x, y }, index) => ({ x: x + 21, y: y + (index === 0 ? 12 : 82) }));
+    hill.style.clipPath = `polygon(${[...runs, ...underside].map(({ x, y }) => `${x}px ${y}px`).join(", ")})`;
+    const pose = ({ x, y }, scale, angle) => ({
+      transform: `translate(${x - skierWidth / 2}px, ${y - skierHeight * 0.84}px) rotate(${angle}deg) scale(${scale})`
     });
-    const lastPose = pose(width * 0.72, height * 0.70, 0.88, 9);
-    animate(scene, [{ opacity: 0 }, { opacity: 1 }], 200);
-    const descent = animate(skier, [
-      { ...pose(width * 0.05, height * 0.29, 0.28, -12), opacity: 0 },
-      { ...pose(width * 0.22, height * 0.38, 0.56, -8), opacity: 1, offset: 0.19 },
-      { ...pose(width * 0.49, height * 0.52, 0.77, 7), opacity: 1, offset: 0.53 },
-      { ...pose(width * 0.56, height * 0.61, 0.93, -8), opacity: 1, offset: 0.76 },
-      { ...lastPose, opacity: 1 }
-    ], downhillTime, "ease-in-out");
 
-    if (await Promise.race([descent.then(() => false), skipped])) return;
-    revealInfo();
-    const bounds = document.getElementById("ski-landing").getBoundingClientRect();
-    const targetX = Math.max(35, Math.min(width - 35, bounds.left + bounds.width / 2));
-    const targetY = Math.max(35, Math.min(height - 65, bounds.top + bounds.height / 2));
-    animate(scene, [{ opacity: 1 }, { opacity: 0 }], 590);
-    const landing = animate(skier, [
-      { ...lastPose, opacity: 1 },
-      { ...pose(targetX + 24, targetY - 28, 0.37, -12), opacity: 1, offset: 0.68 },
-      { ...pose(targetX, targetY, 0.035, 19), opacity: 0 }
-    ], landingTime, "cubic-bezier(.35,.05,.5,1)");
-    await Promise.race([landing, skipped]);
+    animate(hill, [{ opacity: 0 }, { opacity: 1 }], 330);
+    const launch = pose(lip, 0.86, 20);
+    const downhill = animate(skier, [
+      { ...pose(runs[0], 0.48, 4), opacity: 0 },
+      { ...pose(runs[1], 0.63, 12), opacity: 1, offset: 0.29 },
+      { ...pose(runs[2], 0.73, 18), opacity: 1, offset: 0.58 },
+      { ...pose(runs[3], 0.79, 26), opacity: 1, offset: 0.82 },
+      { ...launch, opacity: 1 }
+    ], downhillTime, "ease-in");
+    if (await endOf(downhill)) return;
+
+    const hit = tabCenter();
+    const contact = pose(hit, 0.42, 43);
+    const jump = animate(skier, [
+      launch,
+      { ...pose({ x: (lip.x + hit.x) / 2, y: lip.y - 13 }, 0.70, -7), offset: 0.46 },
+      contact
+    ], jumpTime, "ease-in");
+    if (await endOf(jump)) return;
+
+    impact.style.left = `${hit.x}px`;
+    impact.style.top = `${hit.y}px`;
+    impact.classList.add("is-hit");
+    for (let index = 0; index < 16; index++) {
+      const snow = document.createElement("span");
+      impact.append(snow);
+      const angle = index * Math.PI / 8;
+      const radius = 28 + (index % 5) * 10;
+      animate(snow, [
+        { transform: "scale(.6)", opacity: 1 },
+        { transform: `translate(${Math.cos(angle) * radius}px, ${Math.sin(angle) * radius}px) scale(.15)`, opacity: 0 }
+      ], 460);
+    }
+    animate(infoTab, [
+      { transform: "scale(1)" },
+      { transform: "translate(5px, 5px) rotate(12deg) scale(1.30, .73)", backgroundColor: "#77dfff", offset: 0.18 },
+      { transform: "translate(-3px, -5px) rotate(-8deg) scale(.91, 1.20)", offset: 0.43 },
+      { transform: "scale(1)" }
+    ], impactTime);
+    const recoil = animate(skier, [
+      { ...contact, opacity: 1 },
+      { ...pose({ x: hit.x - 35, y: hit.y - 27 }, 0.34, -24), opacity: 1, offset: 0.37 },
+      { ...pose(hit, 0.05, 77), opacity: 0 }
+    ], impactTime);
+    animate(hill, [{ opacity: 1 }, { opacity: 0 }], impactTime);
+    await endOf(recoil);
   } finally {
     events.abort();
     overlay.hidden = true;
     animations.forEach(animation => animation.cancel());
-    revealInfo();
+    impact.classList.remove("is-hit");
+    impact.replaceChildren();
+    swap();
     document.getElementById("info-heading").focus({ preventScroll: true });
   }
 }
