@@ -64,5 +64,12 @@
     "accent": "#e9dc79",
     "description": "Keeps the bar stocked and the glasses full.",
     "members": []
+  },
+  "decoration": {
+    "title": "Decoration",
+    "icon": "🎨",
+    "accent": "#e6a7ff",
+    "description": "Decorates the cabin and gets it ready for the party.",
+    "members": []
   }
 }
