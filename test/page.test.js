@@ -44,10 +44,13 @@ test("the NO RAGRETS photo the easter egg references exists", () => {
   assert.ok(readFileSync("public/norag.jpg").length > 1000);
 });
 
-test("idle easter egg opens the rizz page after a minute", () => {
-  assert.match(html, /id="rizz-pop"/);
-  assert.match(html, /\|\| 60\) \* 1000/);
-  assert.match(html, /rizz-escaped/);
+test("Home warns about the five-click easter egg and has no idle trigger", () => {
+  const home = html.match(/<section id="home"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(home);
+  assert.match(home, /<button[^>]*id="egg"[^>]*>30<\/button>/);
+  assert.match(home, /<footer[^>]*>Please do not click the number 30 five times\.<\/footer>/);
+  assert.match(html, /if \(\+\+taps === 5\)[\s\S]*?location\.href = "rizz\.html"/);
+  assert.doesNotMatch(html, /rizz-pop|armIdle|IDLE_MS/);
 });
 
 test("music transition uses the cut-out photo head", () => {

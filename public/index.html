@@ -61,13 +61,17 @@
   .todo { color: var(--c3); font-style: italic; }
 
   /* ---------- Home ---------- */
-  #home .wrap { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  #home .wrap { min-height: 100%; display: grid; grid-template-rows: 1fr auto; }
+  .home-content { align-self: center; }
+  .home-disclaimer { padding-top: 26px; }
   .kicker { font-family: "Unbounded"; font-size: 13px; letter-spacing: .35em; text-transform: uppercase; color: var(--c1); }
   .hero-title { font-size: clamp(56px, min(13vw, 16vh), 150px); font-weight: 900; letter-spacing: -.03em; margin: 8px 0 0; line-height: .9; }
   .hero-30 { display: block; font-size: clamp(120px, min(42vw, 40vh), 440px); line-height: .8; margin: 0 0 16px -.04em;
-             color: transparent; -webkit-text-stroke: 2px var(--c2); cursor: default; user-select: none;
+             padding: 0; border: 0; background: none; font-family: inherit; font-weight: inherit;
+             color: transparent; -webkit-text-stroke: 2px var(--c2); cursor: pointer; user-select: none;
              text-shadow: 0 0 40px rgba(255,43,214,.45); position: relative; width: fit-content;
              animation: flicker 5s infinite; }
+  .hero-30:focus-visible { outline: 2px solid var(--c1); outline-offset: 6px; }
   .hero-30::after { content: "30"; position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 2px var(--c1);
                     transform: translate(6px, 6px); opacity: .7; mix-blend-mode: screen; }
   @keyframes flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .4; } 94% { opacity: 1; } 96% { opacity: .6; } }
@@ -262,9 +266,6 @@
                 font: 600 12px "Inter"; color: #123; opacity: .6; }
 
   /* ---------- Idle easter egg: the rizz page takes over ---------- */
-  #rizz-pop { position: fixed; inset: 0; z-index: 100; background: #000; }
-  #rizz-pop[hidden] { display: none; }
-  #rizz-pop iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   @media (prefers-reduced-motion: reduce) {
     .aurora i, .pane-head h2, .hero-30, .blade, .eq i { animation: none !important; }
@@ -282,12 +283,15 @@
   <!-- HOME -->
   <section id="home" class="pane" data-label="HERMAN 30">
     <div class="wrap">
-      <div class="r kicker">Studenterhytta · Nordmarka · Oslo</div>
-      <h1 class="r hero-title">Herman</h1>
-      <span class="r hero-30" id="egg">30</span>
-      <p class="r hero-sub">Three decades. One cabin. Zero ragrets.</p>
-      <div class="r countdown" id="countdown"></div>
-      <div class="r"><a class="btn" href="#agenda">See the plan →</a></div>
+      <div class="home-content">
+        <div class="r kicker">Studenterhytta · Nordmarka · Oslo</div>
+        <h1 class="r hero-title">Herman</h1>
+        <button class="r hero-30" id="egg" type="button" aria-label="30">30</button>
+        <p class="r hero-sub">Three decades. One cabin. Zero ragrets.</p>
+        <div class="r countdown" id="countdown"></div>
+        <div class="r"><a class="btn" href="#agenda">See the plan →</a></div>
+      </div>
+      <footer class="home-disclaimer">Please do not click the number 30 five times.</footer>
     </div>
   </section>
 
@@ -634,7 +638,6 @@
   <div class="ski-impact" aria-hidden="true"></div>
   <button class="ski-skip" type="button">Skip transition</button>
 </div>
-<div id="rizz-pop" hidden><iframe title="Hard Rizz" id="rizz-frame"></iframe></div>
 
 <script>
 (() => {
@@ -917,9 +920,16 @@
   const egg = document.getElementById("egg");
   let taps = 0, timer;
   egg.addEventListener("click", () => {
-    taps++; clearTimeout(timer); timer = setTimeout(() => (taps = 0), 1500);
-    egg.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + taps * .06}) rotate(${taps % 2 ? -3 : 3}deg)` }, { transform: "scale(1)" }], { duration: 200 });
-    if (taps >= 5) location.href = "rizz.html";
+    clearTimeout(timer);
+    if (++taps === 5) {
+      taps = 0;
+      location.href = "rizz.html";
+      return;
+    }
+    timer = setTimeout(() => { taps = 0; }, 1500);
+    if (!reduce) {
+      egg.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + taps * .06}) rotate(${taps % 2 ? -3 : 3}deg)` }, { transform: "scale(1)" }], { duration: 200 });
+    }
   });
 
 
@@ -987,38 +997,6 @@
     setInterval(() => { if (!document.hidden && document.getElementById("music").classList.contains("active")) load(); }, 60000);
   })();
 
-  // ---------- Idle easter egg: after 1 minute without input, the rizz page takes over ----------
-  // Add ?idle=5 to the URL to test with 5 seconds.
-  const IDLE_MS = (Number(new URLSearchParams(location.search).get("idle")) || 60) * 1000;
-  const pop = document.getElementById("rizz-pop"), frame = document.getElementById("rizz-frame");
-  let idleTimer;
-  function armIdle() {
-    clearTimeout(idleTimer);
-    if (pop.hidden && videos.every(video => video.paused || video.ended)) idleTimer = setTimeout(openRizz, IDLE_MS);
-  }
-  function openRizz() {
-    frame.src = "rizz.html";
-    pop.hidden = false;
-    pop.animate([{ clipPath: "circle(0% at 50% 50%)", filter: "hue-rotate(0deg)" },
-                 { clipPath: "circle(75% at 50% 50%)", filter: "hue-rotate(360deg)" }],
-                { duration: 700, easing: "cubic-bezier(.7,0,.3,1)" });
-    frame.focus();
-  }
-  function closeRizz() {
-    pop.animate([{ clipPath: "circle(75% at 50% 50%)" }, { clipPath: "circle(0% at 50% 50%)" }],
-                { duration: 600, easing: "cubic-bezier(.7,0,.3,1)" }).onfinish = () => {
-      pop.hidden = true; frame.src = "about:blank"; armIdle();
-    };
-  }
-  addEventListener("message", e => {
-    if (e.source === frame.contentWindow && e.data && e.data.type === "rizz-escaped") closeRizz();
-  });
-  ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(ev =>
-    addEventListener(ev, armIdle, { passive: true, capture: true }));
-  videos.forEach(video => {
-    ["play", "pause", "ended"].forEach(event => video.addEventListener(event, armIdle));
-  });
-  armIdle();
 })();
 </script>
 <div id="development-warp" class="development-warp" hidden aria-hidden="true">
