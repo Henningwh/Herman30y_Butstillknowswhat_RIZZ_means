@@ -435,11 +435,11 @@
     <div class="wrap">
       <header class="pane-head r">
         <div class="num">04 / The boring stuff</div>
-        <h2>Practical Info</h2>
+        <h2 id="info-heading" tabindex="-1">Practical Info</h2>
         <p>We rent the cabin together and split the cost.</p>
       </header>
       <div class="info-grid">
-        <div class="card r"><h3>📍 Place</h3><p>Studenterhytta, Nordmarka, Oslo <span class="todo">[address / map link]</span></p></div>
+        <div class="card r" id="ski-landing"><h3>📍 Place</h3><p>Studenterhytta, Nordmarka, Oslo <span class="todo">[address / map link]</span></p></div>
         <div class="card r"><h3>📅 When</h3><p><span class="todo">[Friday date + time] → [Sunday date + time]</span></p></div>
         <div class="card r"><h3>🚇 Meeting point</h3><p><span class="todo">[e.g. Frognerseteren T-bane station, time]</span> – then we hike in together.</p></div>
         <div class="card r"><h3>💸 Price</h3><p><span class="todo">[amount]</span> per person – covers the cabin <span class="todo">[and food?]</span></p></div>
@@ -618,11 +618,15 @@
     <span class="crew-sunset-amber"></span>
   </div>
 </div>
-<div id="ski-descent" class="ski-descent" hidden aria-hidden="true">
-  <img src="ski-descent.jpg" alt="">
-  <span class="ski-powder"></span>
-  <span class="ski-snow"></span>
-  <span class="ski-whiteout"></span>
+<div id="ski-descent" class="ski-descent" hidden role="dialog" aria-modal="true" aria-label="Skiing transition">
+  <div class="ski-scene" aria-hidden="true">
+    <img class="ski-slope" src="ski-descent.jpg" alt="">
+    <span class="ski-powder"></span>
+    <span class="ski-snow"></span>
+    <span class="ski-whiteout"></span>
+  </div>
+  <img class="ski-character" src="moose-skier.png" alt="">
+  <button class="ski-skip" type="button">Skip transition</button>
 </div>
 <div id="rizz-pop" hidden><iframe title="Hard Rizz" id="rizz-frame"></iframe></div>
 

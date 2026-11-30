@@ -1,18 +1,20 @@
 .ski-descent[hidden] { display: none; }
-.ski-descent {
-  position: fixed; inset: 0; z-index: 12; overflow: hidden; isolation: isolate;
-  background: #1b2f48;
-}
-.ski-descent img {
+.ski-descent { position: fixed; inset: 0; z-index: 12; overflow: hidden; isolation: isolate; }
+.ski-scene { position: absolute; inset: 0; overflow: hidden; background: #1b2f48; }
+.ski-slope {
   display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%;
-  animation: ski-camera 1.55s cubic-bezier(.2,.58,.43,1) both;
+  animation: ski-camera var(--ski-duration) cubic-bezier(.2,.58,.43,1) both;
 }
-.ski-descent span { position: absolute; pointer-events: none; }
+.ski-character {
+  position: absolute; top: 0; left: 0; width: clamp(160px, 33vw, 380px); height: auto;
+  pointer-events: none; filter: drop-shadow(0 12px 9px #12244475);
+}
+.ski-scene span { position: absolute; pointer-events: none; }
 .ski-powder {
   inset: -30%; opacity: 0;
   background: radial-gradient(ellipse at 18% 64%, #f4fbff 0%, #d0edffd0 16%, transparent 52%),
               radial-gradient(ellipse at 42% 80%, #eff9fff2 0%, #d2edff81 25%, transparent 61%);
-  animation: ski-powder 1.55s ease-in both;
+  animation: ski-powder var(--ski-duration) ease-in both;
 }
 .ski-snow {
   inset: -40%; opacity: 0;
@@ -20,12 +22,19 @@
     radial-gradient(ellipse 5px 2px, #fff 80%, transparent 96%) 20px 12px / 95px 63px,
     radial-gradient(ellipse 3px 1px, #fff 80%, transparent 96%) 6px 12px / 51px 43px,
     radial-gradient(circle, #fff9 0 1px, transparent 2px) 13px 9px / 29px 33px;
-  animation: ski-snow 1.55s linear both;
+  animation: ski-snow var(--ski-duration) linear both;
 }
 .ski-whiteout {
   inset: 0; background: #f2faff;
-  animation: ski-whiteout 1.55s ease-in both;
+  animation: ski-whiteout var(--ski-duration) ease-in both;
 }
+.ski-skip {
+  position: absolute; top: max(16px, env(safe-area-inset-top)); right: max(16px, env(safe-area-inset-right));
+  min-height: 44px; padding: 9px 16px; border: 1px solid #d3e5ff; border-radius: 999px;
+  background: #101c34eb; color: #fff; font: 700 15px/1.2 "Inter", sans-serif; cursor: pointer;
+}
+.ski-skip:hover { background: #1e355b; }
+.ski-skip:focus-visible { outline: 3px solid #99edff; outline-offset: 3px; }
 @keyframes ski-camera {
   from { transform: scale(1.04) rotate(-1.5deg); }
   to { transform: translate(-3%, 3%) scale(1.20) rotate(1deg); }
@@ -41,6 +50,6 @@
   100% { transform: translate(14%, -12%) scale(1.25); opacity: .93; }
 }
 @keyframes ski-whiteout {
-  0%, 66% { opacity: 0; }
+  0%, 77% { opacity: 0; }
   100% { opacity: 1; }
 }
