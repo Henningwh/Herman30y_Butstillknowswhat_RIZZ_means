@@ -71,5 +71,12 @@
     "accent": "#e6a7ff",
     "description": "Decorates the cabin and gets it ready for the party.",
     "members": []
+  },
+  "sauna": {
+    "title": "Sauna",
+    "icon": "🧖",
+    "accent": "#ffb28f",
+    "description": "Gets the sauna ready and coordinates sauna sessions.",
+    "members": []
   }
 }

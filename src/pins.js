@@ -6,7 +6,8 @@ export const PINS = {
   "development": "0402",
   "dinner": "7480",
   "bar": "4672",
-  "decoration": "5033"
+  "decoration": "5033",
+  "sauna": "2880"
 };
 
 // Master PIN: unlocks admin for every committee.
