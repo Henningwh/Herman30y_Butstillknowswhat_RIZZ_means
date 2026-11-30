@@ -78,5 +78,12 @@
     "accent": "#ffb28f",
     "description": "Gets the sauna ready and coordinates sauna sessions.",
     "members": []
+  },
+  "quiz": {
+    "title": "Quiz",
+    "icon": "🧠",
+    "accent": "#95e4ba",
+    "description": "Writes the questions and hosts the cabin quiz.",
+    "members": []
   }
 }
