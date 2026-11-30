@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="dev-sticker.css">
 <link rel="stylesheet" href="crew-sunset.css">
+<link rel="stylesheet" href="ski-descent.css">
 <style>
   :root {
     --bg: #07070d; --ink: #f3f1ff; --muted: #9a98b8;
@@ -617,6 +618,12 @@
     <span class="crew-sunset-amber"></span>
   </div>
 </div>
+<div id="ski-descent" class="ski-descent" hidden aria-hidden="true">
+  <img src="ski-descent.jpg" alt="">
+  <span class="ski-powder"></span>
+  <span class="ski-snow"></span>
+  <span class="ski-whiteout"></span>
+</div>
 <div id="rizz-pop" hidden><iframe title="Hard Rizz" id="rizz-frame"></iframe></div>
 
 <script>
@@ -636,7 +643,11 @@
   const app = document.getElementById("app");
   const videos = [...document.querySelectorAll(".film video")];
   let cur = -1, busy = false;
-  let crewTabSelected = false;
+  let selectedTransitionTab;
+  const tabTransitions = {
+    committees: async () => (await import("./crew-sunset.js")).playCrewSunset,
+    info: async () => (await import("./ski-descent.js")).playSkiDescent
+  };
 
   // ---------- Pane switching ----------
   function show(i) {
@@ -762,10 +773,11 @@
 
   async function go(i) {
     if (busy) return;
-    const enteringCrew = ids[i] === "committees";
-    const playCrewTransition = enteringCrew && crewTabSelected;
-    crewTabSelected = false;
-    if (reduce || cur < 0 || i === cur || (enteringCrew && !playCrewTransition)) return showFromHash(i);
+    const tab = ids[i];
+    const tabTransition = tabTransitions[tab];
+    const fromTabClick = selectedTransitionTab === tab;
+    selectedTransitionTab = undefined;
+    if (reduce || cur < 0 || i === cur || (tabTransition && !fromTabClick)) return showFromHash(i);
     const requestedHash = location.hash;
     busy = true; fx.classList.add("busy");
     if (ids[i] === "home") {
@@ -775,10 +787,10 @@
       if (location.hash.slice(1) !== ids[cur]) go(ids.indexOf(location.hash.slice(1)));
       return;
     }
-    if (enteringCrew) {
+    if (tabTransition) {
       try {
-        const { playCrewSunset } = await import("./crew-sunset.js");
-        await playCrewSunset(() => showFromHash(i));
+        const playTransition = await tabTransition();
+        await playTransition(() => showFromHash(i));
       } catch {
         showFromHash(i);
       } finally {
@@ -827,12 +839,15 @@
       document.getElementById("luggage").scrollIntoView();
     }
   }
-  const crewTab = links.find(link => link.hash === "#committees");
-  crewTab.addEventListener("click", event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
-        event.shiftKey || event.altKey || location.hash === crewTab.hash) return;
-    crewTabSelected = true;
-  });
+  for (const link of links) {
+    const tab = link.hash.slice(1);
+    if (!Object.hasOwn(tabTransitions, tab)) continue;
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey || location.hash === link.hash) return;
+      selectedTransitionTab = tab;
+    });
+  }
   addEventListener("hashchange", () => go(fromHash()));
   const nav = i => {
     if (!busy && !document.documentElement.classList.contains("crew-warping") && i >= 0 && i < ids.length) {

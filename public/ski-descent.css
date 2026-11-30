@@ -1,0 +1,46 @@
+.ski-descent[hidden] { display: none; }
+.ski-descent {
+  position: fixed; inset: 0; z-index: 12; overflow: hidden; isolation: isolate;
+  background: #1b2f48;
+}
+.ski-descent img {
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 48%;
+  animation: ski-camera 1.55s cubic-bezier(.2,.58,.43,1) both;
+}
+.ski-descent span { position: absolute; pointer-events: none; }
+.ski-powder {
+  inset: -30%; opacity: 0;
+  background: radial-gradient(ellipse at 18% 64%, #f4fbff 0%, #d0edffd0 16%, transparent 52%),
+              radial-gradient(ellipse at 42% 80%, #eff9fff2 0%, #d2edff81 25%, transparent 61%);
+  animation: ski-powder 1.55s ease-in both;
+}
+.ski-snow {
+  inset: -40%; opacity: 0;
+  background:
+    radial-gradient(ellipse 5px 2px, #fff 80%, transparent 96%) 20px 12px / 95px 63px,
+    radial-gradient(ellipse 3px 1px, #fff 80%, transparent 96%) 6px 12px / 51px 43px,
+    radial-gradient(circle, #fff9 0 1px, transparent 2px) 13px 9px / 29px 33px;
+  animation: ski-snow 1.55s linear both;
+}
+.ski-whiteout {
+  inset: 0; background: #f2faff;
+  animation: ski-whiteout 1.55s ease-in both;
+}
+@keyframes ski-camera {
+  from { transform: scale(1.04) rotate(-1.5deg); }
+  to { transform: translate(-3%, 3%) scale(1.20) rotate(1deg); }
+}
+@keyframes ski-snow {
+  0% { transform: translate(-13%, 17%) rotate(-25deg); opacity: 0; }
+  34%, 70% { opacity: .63; }
+  100% { transform: translate(17%, -20%) rotate(-25deg); opacity: 0; }
+}
+@keyframes ski-powder {
+  0%, 25% { transform: translate(-34%, 27%) scale(.82); opacity: 0; }
+  57% { opacity: .62; }
+  100% { transform: translate(14%, -12%) scale(1.25); opacity: .93; }
+}
+@keyframes ski-whiteout {
+  0%, 66% { opacity: 0; }
+  100% { opacity: 1; }
+}
