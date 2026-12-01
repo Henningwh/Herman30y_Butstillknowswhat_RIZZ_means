@@ -3,7 +3,7 @@
     "title": "Transport",
     "icon": "🚚",
     "accent": "#57e8ff",
-    "description": "Coordinates rides and gets everyone’s luggage to the cabin.",
+    "description": "Get everyone to the cabin safely and make the journey an adventure.",
     "members": []
   },
   "lunch": {
@@ -55,7 +55,7 @@
     "title": "Dinner",
     "icon": "🍳",
     "accent": "#ffc780",
-    "description": "Plans the dinner menu, shops and runs the kitchen.",
+    "description": "Speeches, music, flash mobs? The Dinner Committee decides.",
     "members": []
   },
   "bar": {
