@@ -76,6 +76,7 @@
                     transform: translate(6px, 6px); opacity: .7; mix-blend-mode: screen; }
   @keyframes flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .4; } 94% { opacity: 1; } 96% { opacity: .6; } }
   .hero-sub { font-size: clamp(18px, 2.6vw, 24px); color: var(--muted); margin: 0 0 24px; }
+  .hero-date { font-weight: 700; margin: 0 0 12px; }
   .countdown { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
   .countdown div { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
                    min-width: 76px; text-align: center; }
@@ -288,6 +289,7 @@
         <h1 class="r hero-title">Herman</h1>
         <button class="r hero-30" id="egg" type="button" aria-label="30">30</button>
         <p class="r hero-sub">Three decades. One cabin. Zero ragrets.</p>
+        <p class="r hero-date">January 9–10, 2027</p>
         <div class="r countdown" id="countdown"></div>
         <div class="r"><a class="btn" href="#agenda">See the plan →</a></div>
       </div>
@@ -461,13 +463,12 @@
         <p>We rent the cabin together and split the cost.</p>
       </header>
       <div class="info-grid">
-        <div class="card r"><h3>📍 Place</h3><p>Studenterhytta, Nordmarka, Oslo <span class="todo">[address / map link]</span></p></div>
-        <div class="card r"><h3>📅 When</h3><p><span class="todo">[Friday date + time] → [Sunday date + time]</span></p></div>
-        <div class="card r"><h3>🚇 Meeting point</h3><p><span class="todo">[e.g. Frognerseteren T-bane station, time]</span> – then we hike in together.</p></div>
-        <div class="card r"><h3>💸 Price</h3><p><span class="todo">[amount]</span> per person – covers the cabin <span class="todo">[and food?]</span></p></div>
-        <div class="card r"><h3>📱 Payment</h3><p>Vipps <span class="todo">[amount]</span> to <span class="todo">[name / number]</span> by <span class="todo">[deadline]</span>. Mark it “Herman 30”.</p></div>
+        <div class="card r"><h3>📍 Place</h3><p>Studenterhytta<br>Svartorseterveien 167, 0758 Oslo</p></div>
+        <div class="card r"><h3>📅 When</h3><p>January 9–10, 2027</p></div>
+        <div class="card r"><h3>🚇 Meeting point</h3><p>To be decided. We’ll meet at <time datetime="12:00">12:00 p.m.</time></p></div>
+        <div class="card r"><h3>💸 Price</h3><p>NOK 1,790 per person.</p></div>
+        <div class="card r"><h3>📱 Payment</h3><p>Pay NOK 1,790 via Vipps to <strong>965 11 669</strong> by <time datetime="2027-01-01">January 1, 2027</time>. Mark the payment “Herman 30”.</p></div>
         <div class="card r"><h3>🎒 Bring</h3><p>Sleeping bag or sheets, indoor shoes, warm clothes, headlamp, <span class="todo">[…]</span></p></div>
-        <div class="card r"><h3>☎️ Contact</h3><p><span class="todo">[name + phone]</span></p></div>
       </div>
       <section class="info-block" aria-labelledby="films-title">
         <h3 id="films-title">Cabin Cinema</h3>
@@ -659,8 +660,8 @@
 
 <script>
 (() => {
-  // ---- Set the trip start here (local time), e.g. "2027-03-12T16:00". Empty = "date TBA".
-  const TRIP_START = "";
+  // Noon in Oslo (CET).
+  const TRIP_START = "2027-01-09T12:00:00+01:00";
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const panes = [...document.querySelectorAll(".pane")];
