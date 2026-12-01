@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Feature toggles – Herman 30</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; background: #0b0916; color: #f3f1ff; font: 16px/1.5 system-ui, sans-serif; display: grid; place-items: center; padding: 16px; }
+  main { width: min(440px, 100%); padding: 26px; border: 1px solid #ffffff2e; border-radius: 22px; background: #140f26; }
+  h1 { margin: 0 0 6px; font-size: 24px; } p { color: #b9b2d3; margin: 0 0 18px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid #ffffff1f; }
+  .row small { display: block; color: #b9b2d3; }
+  .switch { position: relative; width: 56px; height: 32px; flex: none; }
+  .switch input { position: absolute; opacity: 0; inset: 0; cursor: pointer; z-index: 1; }
+  .switch span { position: absolute; inset: 0; border-radius: 999px; background: #3a3550; transition: .2s; }
+  .switch span::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: .2s; }
+  .switch input:checked + span { background: #39d05c; } .switch input:checked + span::after { transform: translateX(24px); }
+  .switch input:focus-visible + span { outline: 2px solid #79eaff; outline-offset: 3px; }
+  input[type=password] { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #ffffff30; background: #0b0916; color: inherit; font-size: 20px; letter-spacing: .3em; text-align: center; }
+  .msg { min-height: 1.5em; margin-top: 12px; font-size: 14px; } .ok { color: #39ff14; } .err { color: #ff8a9b; }
+  a { color: #79eaff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎛️ Feature toggles</h1>
+  <p>Flip features on or off instantly – no deploy. Needs the master PIN.</p>
+  <input type="password" id="pin" inputmode="numeric" maxlength="4" placeholder="Master PIN" aria-label="Master PIN" autocomplete="off">
+  <div class="row">
+    <div><strong>Card payments</strong><small id="cp-note">Loading…</small></div>
+    <label class="switch"><input type="checkbox" id="cp" role="switch" aria-label="Card payments"><span></span></label>
+  </div>
+  <div class="msg" id="msg" role="status"></div>
+  <p style="margin:14px 0 0"><a href="index.html#info">← Back to the site</a></p>
+</main>
+<script>
+  const cp = document.getElementById("cp"), note = document.getElementById("cp-note"), msg = document.getElementById("msg"), pin = document.getElementById("pin");
+  const say = (t, k) => { msg.textContent = t; msg.className = "msg " + (k || ""); };
+  async function load() {
+    try {
+      const f = await fetch("/api/features").then(r => r.json());
+      cp.checked = f.cardPayments;
+      note.textContent = !f.stripeConfigured ? "Stripe keys not set in Cloudflare yet – stays hidden even when on."
+        : f.testMode ? "Stripe test mode – no real money." : "⚠ Stripe LIVE key – real money!";
+    } catch { note.textContent = "Couldn't reach the site's API."; }
+  }
+  cp.addEventListener("change", async () => {
+    const want = cp.checked;
+    if (pin.value.length < 4) { cp.checked = !want; say("Enter the master PIN first.", "err"); pin.focus(); return; }
+    try {
+      const r = await fetch("/api/features", { method: "POST", headers: { "content-type": "application/json" },
+                                              body: JSON.stringify({ pin: pin.value, feature: "card-payments", on: want }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || "Failed");
+      say(`Card payments are now ${d.cardPayments ? "ON" : "OFF"}.`, "ok");
+    } catch (err) { cp.checked = !want; say(err.message, "err"); }
+  });
+  load();
+</script>
+</body>
+</html>

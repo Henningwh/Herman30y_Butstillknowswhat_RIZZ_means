@@ -1,20 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+import { fakeCtx } from "./helpers.js";
 import { GroupStore } from "../src/store.js";
 import { PINS } from "../src/pins.js";
 
-// Minimal stand-in for a Durable Object's ctx.storage.sql
-function fakeCtx() {
-  const db = new DatabaseSync(":memory:");
-  return { storage: { sql: { exec(q, ...b) {
-    const norm = b.map(v => (v instanceof ArrayBuffer ? new Uint8Array(v) : v));
-    if (!norm.length && q.includes(";") && /CREATE/i.test(q)) { db.exec(q); return { toArray: () => [] }; }
-    const st = db.prepare(q);
-    const rows = /^\s*SELECT/i.test(q) ? st.all(...norm) : (st.run(...norm), []);
-    return { toArray: () => rows };
-  } } } };
-}
 const store = () => new GroupStore(fakeCtx(), {});
 const req = (s, method, path, { body, token, headers = {} } = {}) => s.fetch(new Request("https://x" + path, {
   method, headers: { ...(token ? { authorization: "Bearer " + token } : {}), ...(body && !(body instanceof Uint8Array) ? { "content-type": "application/json" } : {}), "cf-connecting-ip": "1.2.3.4", ...headers },

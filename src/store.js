@@ -43,6 +43,9 @@ export class GroupStore {
       CREATE TABLE IF NOT EXISTS seeded (grp TEXT PRIMARY KEY);
       CREATE TABLE IF NOT EXISTS info (grp TEXT PRIMARY KEY, description TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS thumbs (id TEXT PRIMARY KEY, url TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS features (name TEXT PRIMARY KEY, on_ INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS payments (session TEXT PRIMARY KEY, name TEXT NOT NULL, name_key TEXT NOT NULL, amount INTEGER NOT NULL,
+        status TEXT NOT NULL, livemode INTEGER NOT NULL DEFAULT 0, created INTEGER NOT NULL, paid_at INTEGER);
       CREATE TABLE IF NOT EXISTS photos (id TEXT PRIMARY KEY, type TEXT NOT NULL, data BLOB NOT NULL);
       CREATE TABLE IF NOT EXISTS notes (id TEXT PRIMARY KEY, grp TEXT NOT NULL, title TEXT NOT NULL, details TEXT NOT NULL DEFAULT '',
         day TEXT NOT NULL DEFAULT 'before', time TEXT NOT NULL DEFAULT '', who TEXT NOT NULL DEFAULT '', color TEXT NOT NULL DEFAULT 'yellow',
@@ -150,6 +153,52 @@ export class GroupStore {
         }
         return json({ ok: true });
       }
+    }
+
+    // Internal: feature toggles, payments and rate limits for src/pay.js (not routed from outside).
+    if (parts[1] === "internal" && parts[2] !== "thumbs") {
+      const body = ["POST", "PUT"].includes(method) ? await req.json().catch(() => ({})) : {};
+      const key = n => String(n || "").toLowerCase().replace(/\s+/g, " ").trim();
+      const route = parts.slice(2).join("/");
+      if (route === "features" && method === "GET") {
+        return json(Object.fromEntries(this.rows("SELECT name, on_ FROM features").map(r => [r.name, Boolean(r.on_)])));
+      }
+      if (route === "features" && method === "PUT") {
+        this.sql.exec("INSERT INTO features (name, on_) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET on_ = excluded.on_", String(body.name), body.on ? 1 : 0);
+        return json({ ok: true });
+      }
+      if (route === "ratelimit" && method === "POST") {
+        const now = Date.now();
+        let a = this.rows("SELECT count, since FROM attempts WHERE key = ?", body.key)[0];
+        if (a && now - a.since > body.windowMs) { this.sql.exec("DELETE FROM attempts WHERE key = ?", body.key); a = null; }
+        if (a && a.count >= body.max) return json({ ok: false });
+        this.sql.exec("INSERT INTO attempts (key, count, since) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET count = count + 1", body.key, now);
+        return json({ ok: true });
+      }
+      if (route === "payments/pending" && method === "POST") {
+        this.sql.exec("INSERT OR IGNORE INTO payments (session, name, name_key, amount, status, livemode, created) VALUES (?, ?, ?, ?, 'pending', ?, ?)",
+          body.session, body.name, key(body.name), body.amount, body.livemode ? 1 : 0, Date.now());
+        return json({ ok: true });
+      }
+      if (route === "payments/paid" && method === "POST") {
+        const row = this.rows("SELECT name FROM payments WHERE session = ?", body.session)[0];
+        const name = row?.name || body.name || "Someone";
+        this.sql.exec(`INSERT INTO payments (session, name, name_key, amount, status, livemode, created, paid_at) VALUES (?, ?, ?, ?, 'paid', ?, ?, ?)
+          ON CONFLICT(session) DO UPDATE SET status = 'paid', paid_at = COALESCE(payments.paid_at, excluded.paid_at)`,
+          body.session, name, key(name), body.amount, body.livemode ? 1 : 0, Date.now(), Date.now());
+        return json({ ok: true });
+      }
+      if (route === "payments/has-paid" && method === "POST") {
+        return json({ paid: this.rows("SELECT 1 FROM payments WHERE name_key = ? AND status = 'paid'", key(body.name)).length > 0 });
+      }
+      if (route.startsWith("payments/session/") && method === "GET") {
+        const r = this.rows("SELECT session, name, status FROM payments WHERE session = ?", parts[4])[0];
+        return json(r || {});
+      }
+      if (route === "payments/list" && method === "GET") {
+        return json({ paid: this.rows("SELECT name, MIN(paid_at) AS at FROM payments WHERE status = 'paid' GROUP BY name_key ORDER BY at").map(r => ({ name: r.name, at: r.at })) });
+      }
+      return bad("not found", 404);
     }
 
     if (parts[1] !== "groups" || !parts[2]) return bad("not found", 404);

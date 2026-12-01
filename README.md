@@ -29,6 +29,23 @@ Everything admins change is stored in a Durable Object (`GroupStore`, SQLite) th
 no dashboard setup, and the data survives redeploys. `public/committee-data.json` is only the starting point:
 each committee's members are copied from it the first time that committee is opened.
 
+## Card payments (Stripe test mode) + feature toggle
+
+A "Pay by card" box in the Practical pane, using Stripe Checkout (Stripe's hosted page – card details never touch the site).
+Amount is fixed on the server (NOK 1790, `src/pay.js`). A payment only counts when Stripe confirms it: a signature-verified
+webhook, or the Worker asking Stripe's API directly when the guest returns. Paid names show in a "Has paid" list.
+
+It ships **switched off** behind the `card-payments` feature toggle. Flip it at `/features.html` with the master PIN – no deploy.
+It also stays hidden until both Stripe secrets are set:
+
+1. Create a free account at stripe.com and stay in **test mode**.
+2. Cloudflare → this Worker → Settings → Variables and Secrets → add secret `STRIPE_SECRET_KEY` = your `sk_test_…` key.
+3. Stripe → Developers → Webhooks → add endpoint `https://<your site>/api/pay/webhook` for the event
+   `checkout.session.completed`, then add its signing secret as Cloudflare secret `STRIPE_WEBHOOK_SECRET` (`whsec_…`).
+4. Turn the toggle on at `/features.html`. Test card: `4242 4242 4242 4242`, any future date, any CVC.
+
+Spec: `.scratch/stripe-test-payments/spec.md`.
+
 ## Deploy
 
 Cloudflare Workers Builds deploys this repo. No API token is stored in the repo or on GitHub.

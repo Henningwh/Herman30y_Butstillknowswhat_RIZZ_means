@@ -85,3 +85,8 @@ test("music pane has the Spotify-style playlist widget", () => {
   assert.match(html, /class="spot r" id="tracklist"/);
   assert.match(html, /\/api\/songs\/list/);
 });
+
+test("card payment box ships hidden and the toggle page exists", () => {
+  assert.match(html, /<div class="card pay r" id="pay" hidden>/);
+  assert.match(readFileSync("public/features.html", "utf8"), /card-payments/);
+});

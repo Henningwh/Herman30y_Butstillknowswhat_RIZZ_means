@@ -1,4 +1,5 @@
 export { GroupStore } from "./store.js";
+import { handlePay, handleFeatures } from "./pay.js";
 
 // Cloudflare Worker: serves the static site (via the ASSETS binding) and one tiny endpoint,
 // /api/songs/list, that reads the songs on the trip playlist.
@@ -165,6 +166,13 @@ export default {
       try { ({ tracks, meta } = await readPlaylist(env, log)); } catch {}
       return json({ playlist: env.SPOTIFY_PLAYLIST_ID, ok: Boolean(tracks), found: tracks?.length || 0, meta, first: tracks?.slice(0, 3), log },
                   200, { "cache-control": "no-store" });
+    }
+    if (url.pathname === "/api/features") {
+      try { return await handleFeatures(req, env); } catch (err) { console.error(err); return json({ error: "feature error" }, 500); }
+    }
+    if (url.pathname.startsWith("/api/pay/")) {
+      try { return await handlePay(req, env, url); }
+      catch (err) { console.error(err); return json({ error: "Payment service error – try again." }, 502, { "cache-control": "no-store" }); }
     }
     if (url.pathname.startsWith("/api/groups/") || url.pathname.startsWith("/api/photos/")) {
       // Committee members, photos, planner and admin PINs live in one Durable Object.

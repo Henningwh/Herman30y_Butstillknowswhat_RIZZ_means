@@ -163,6 +163,24 @@
   @keyframes spot-new { from { background: #1ed76040; } }
   @media (max-width: 520px) { .spot-head { flex-direction: column; align-items: flex-start; } .spot-add { padding: 6px 10px; } }
 
+  /* ---------- Card payments (Stripe test mode, behind the card-payments toggle) ---------- */
+  .pay[hidden] { display: none; }
+  .pay { grid-column: 1 / -1; }
+  .pay h3 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .pay .test-badge { font: 800 11px "Inter"; letter-spacing: .12em; color: #111; background: var(--c3); border-radius: 999px; padding: 3px 9px; }
+  .pay-test { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--c3); color: var(--ink); font-size: 14px; }
+  .pay-test code { font-weight: 700; letter-spacing: .04em; }
+  .pay-form { display: flex; gap: 10px; flex-wrap: wrap; }
+  .pay-form input { flex: 1 1 220px; padding: 13px 15px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.35);
+                    color: var(--ink); font: 16px "Inter"; outline: none; }
+  .pay-form input:focus { border-color: var(--c1); }
+  .pay-form .btn:disabled { opacity: .6; cursor: wait; }
+  .pay-msg { min-height: 1.4em; margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .pay-msg.ok { color: #39ff14; font-weight: 700; } .pay-msg.err { color: #ff8a9b; }
+  .paid-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .paid-list span { border: 1px solid #39ff1466; background: #39ff1414; border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+  .paid-label { margin: 16px 0 0; font: 700 12px "Inter"; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+
   /* ---------- Committees ---------- */
   .committee { transition: transform .25s, border-color .25s, box-shadow .25s; overflow: hidden; }
   .committee:hover { transform: translateY(-6px) rotate(-.6deg); border-color: var(--c1); box-shadow: 0 10px 50px rgba(51,225,255,.18); }
@@ -468,6 +486,17 @@
         <div class="card r"><h3>🚇 Meeting point</h3><p>To be decided. We’ll meet at <time datetime="12:00">12:00 p.m.</time></p></div>
         <div class="card r"><h3>💸 Price</h3><p>NOK 1,790 per person.</p></div>
         <div class="card r"><h3>📱 RSVP and payment</h3><p>RSVP no later than <time datetime="2026-12-15">December 15, 2026</time>. Pay NOK 1,790 via Vipps to <strong>965 11 669</strong> by the same date. Mark the payment “Herman 30”.</p></div>
+        <div class="card pay r" id="pay" hidden>
+          <h3>💳 Pay by card <span class="test-badge" id="pay-test-badge" hidden>TEST MODE</span></h3>
+          <p class="pay-test" id="pay-test-note" hidden>No real money moves. Pay with card <code>4242 4242 4242 4242</code>, any future date, any CVC. The real payment is still Vipps.</p>
+          <form class="pay-form" id="pay-form">
+            <input name="payer" id="pay-name" maxlength="60" autocomplete="name" placeholder="Your full name" required aria-label="Your name">
+            <button class="btn" id="pay-btn">Pay NOK 1,790 →</button>
+          </form>
+          <p class="pay-msg" id="pay-msg" role="status"></p>
+          <p class="paid-label" id="paid-label" hidden>Has paid</p>
+          <div class="paid-list" id="paid-list"></div>
+        </div>
         <div class="card r"><h3>🎒 Bring</h3><p>Sleeping bag or sheets, indoor shoes, warm clothes, headlamp, <span class="todo">[…]</span></p></div>
       </div>
       <section class="info-block" aria-labelledby="films-title">
@@ -1014,6 +1043,60 @@
     await load();
     // keep it fresh while the Music pane is open
     setInterval(() => { if (!document.hidden && document.getElementById("music").classList.contains("active")) load(); }, 60000);
+  })();
+
+  // ---------- Card payments: Stripe Checkout in test mode, only when the card-payments toggle is on ----------
+  (async () => {
+    const card = document.getElementById("pay"), form = document.getElementById("pay-form"), msg = document.getElementById("pay-msg");
+    const btn = document.getElementById("pay-btn"), list = document.getElementById("paid-list"), label = document.getElementById("paid-label");
+    const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const say = (text, kind = "") => { msg.textContent = text; msg.className = "pay-msg" + (kind ? " " + kind : ""); };
+    let cfg;
+    try { cfg = await fetch("/api/pay/config").then(r => r.json()); } catch { return; }
+    if (!cfg || !cfg.enabled) return;            // toggle off (or Stripe not configured): nothing shows
+    card.hidden = false;
+    document.getElementById("pay-test-badge").hidden = !cfg.test;
+    document.getElementById("pay-test-note").hidden = !cfg.test;
+    btn.textContent = `Pay NOK ${Number(cfg.amount).toLocaleString("en-US")} →`;
+
+    async function loadPaid() {
+      try {
+        const { paid = [] } = await fetch("/api/pay/list").then(r => r.json());
+        label.hidden = !paid.length;
+        list.innerHTML = paid.map(p => `<span>✅ ${esc(p.name)}</span>`).join("");
+      } catch {}
+    }
+    loadPaid();
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      btn.disabled = true; say("Opening Stripe…");
+      try {
+        const r = await fetch("/api/pay/checkout", { method: "POST", headers: { "content-type": "application/json" },
+                                                    body: JSON.stringify({ name: form.elements.payer.value }) });
+        const data = await r.json();
+        if (!r.ok || !data.url) throw new Error(data.error || "Couldn't start the payment.");
+        location.href = data.url;                // Stripe's hosted page – card details never touch this site
+      } catch (err) { say(err.message, "err"); btn.disabled = false; }
+    });
+
+    // Back from Stripe: ?paid=<session id> or ?paid=cancelled
+    const back = new URLSearchParams(location.search).get("paid");
+    if (back) {
+      history.replaceState(null, "", location.pathname + location.hash);
+      if (back === "cancelled") say("Payment cancelled – nothing was charged.");
+      else {
+        say("Confirming your payment with Stripe…");
+        for (let i = 0; i < 8; i++) {
+          let st = {};
+          try { st = await fetch("/api/pay/status?session=" + encodeURIComponent(back)).then(r => r.json()); } catch {}
+          if (st.status === "paid") { say(`✅ Payment received – thanks, ${st.name}! See you at the cabin.`, "ok"); loadPaid(); break; }
+          if (st.status === "expired" || st.error) { say("That payment didn't go through.", "err"); break; }
+          if (i === 7) { say("Still waiting for Stripe – refresh in a minute."); break; }
+          await new Promise(r => setTimeout(r, 1500));
+        }
+      }
+    }
   })();
 
 })();
