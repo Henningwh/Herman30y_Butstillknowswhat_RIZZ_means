@@ -3,7 +3,7 @@
     "title": "Transport",
     "icon": "🚚",
     "accent": "#57e8ff",
-    "description": "Coordinates rides and gets everyone’s luggage to the cabin.",
+    "description": "Get everyone to the cabin safely and make the journey an adventure.",
     "members": []
   },
   "lunch": {
@@ -55,7 +55,7 @@
     "title": "Dinner",
     "icon": "🍳",
     "accent": "#ffc780",
-    "description": "Plans the dinner menu, shops and runs the kitchen.",
+    "description": "Speeches, music, flash mobs? The Dinner Committee decides.",
     "members": []
   },
   "bar": {
@@ -63,6 +63,27 @@
     "icon": "🍻",
     "accent": "#e9dc79",
     "description": "Keeps the bar stocked and the glasses full.",
+    "members": []
+  },
+  "decoration": {
+    "title": "Decoration",
+    "icon": "🎨",
+    "accent": "#e6a7ff",
+    "description": "Decorates the cabin and gets it ready for the party.",
+    "members": []
+  },
+  "sauna": {
+    "title": "Sauna",
+    "icon": "🧖",
+    "accent": "#ffb28f",
+    "description": "Gets the sauna ready and coordinates sauna sessions.",
+    "members": []
+  },
+  "quiz": {
+    "title": "Quiz",
+    "icon": "🧠",
+    "accent": "#95e4ba",
+    "description": "Writes the questions and hosts the cabin quiz.",
     "members": []
   }
 }

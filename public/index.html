@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="dev-sticker.css">
 <link rel="stylesheet" href="crew-sunset.css">
+<link rel="stylesheet" href="ski-descent.css">
 <style>
   :root {
     --bg: #07070d; --ink: #f3f1ff; --muted: #9a98b8;
@@ -60,17 +61,22 @@
   .todo { color: var(--c3); font-style: italic; }
 
   /* ---------- Home ---------- */
-  #home .wrap { min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
+  #home .wrap { min-height: 100%; display: grid; grid-template-rows: 1fr auto; }
+  .home-content { align-self: center; }
+  .home-disclaimer { padding-top: 26px; }
   .kicker { font-family: "Unbounded"; font-size: 13px; letter-spacing: .35em; text-transform: uppercase; color: var(--c1); }
   .hero-title { font-size: clamp(56px, min(13vw, 16vh), 150px); font-weight: 900; letter-spacing: -.03em; margin: 8px 0 0; line-height: .9; }
   .hero-30 { display: block; font-size: clamp(120px, min(42vw, 40vh), 440px); line-height: .8; margin: 0 0 16px -.04em;
-             color: transparent; -webkit-text-stroke: 2px var(--c2); cursor: default; user-select: none;
+             padding: 0; border: 0; background: none; font-family: inherit; font-weight: inherit;
+             color: transparent; -webkit-text-stroke: 2px var(--c2); cursor: pointer; user-select: none;
              text-shadow: 0 0 40px rgba(255,43,214,.45); position: relative; width: fit-content;
              animation: flicker 5s infinite; }
+  .hero-30:focus-visible { outline: 2px solid var(--c1); outline-offset: 6px; }
   .hero-30::after { content: "30"; position: absolute; inset: 0; color: transparent; -webkit-text-stroke: 2px var(--c1);
                     transform: translate(6px, 6px); opacity: .7; mix-blend-mode: screen; }
   @keyframes flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .4; } 94% { opacity: 1; } 96% { opacity: .6; } }
   .hero-sub { font-size: clamp(18px, 2.6vw, 24px); color: var(--muted); margin: 0 0 24px; }
+  .hero-date { font-weight: 700; margin: 0 0 12px; }
   .countdown { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
   .countdown div { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
                    min-width: 76px; text-align: center; }
@@ -261,9 +267,6 @@
                 font: 600 12px "Inter"; color: #123; opacity: .6; }
 
   /* ---------- Idle easter egg: the rizz page takes over ---------- */
-  #rizz-pop { position: fixed; inset: 0; z-index: 100; background: #000; }
-  #rizz-pop[hidden] { display: none; }
-  #rizz-pop iframe { width: 100%; height: 100%; border: 0; display: block; }
 
   @media (prefers-reduced-motion: reduce) {
     .aurora i, .pane-head h2, .hero-30, .blade, .eq i { animation: none !important; }
@@ -281,12 +284,16 @@
   <!-- HOME -->
   <section id="home" class="pane" data-label="HERMAN 30">
     <div class="wrap">
-      <div class="r kicker">Studenterhytta · Nordmarka · Oslo</div>
-      <h1 class="r hero-title">Herman</h1>
-      <span class="r hero-30" id="egg">30</span>
-      <p class="r hero-sub">Three decades. One cabin. Zero ragrets.</p>
-      <div class="r countdown" id="countdown"></div>
-      <div class="r"><a class="btn" href="#agenda">See the plan →</a></div>
+      <div class="home-content">
+        <div class="r kicker">Studenterhytta · Nordmarka · Oslo</div>
+        <h1 class="r hero-title">Herman</h1>
+        <button class="r hero-30" id="egg" type="button" aria-label="30">30</button>
+        <p class="r hero-sub">Three decades. One cabin. Zero ragrets.</p>
+        <p class="r hero-date">January 9–10, 2027</p>
+        <div class="r countdown" id="countdown"></div>
+        <div class="r"><a class="btn" href="#agenda">See the plan →</a></div>
+      </div>
+      <footer class="home-disclaimer">Please do not click the number 30 five times.</footer>
     </div>
   </section>
 
@@ -376,7 +383,7 @@
         <article class="card committee r" data-committee="transport">
           <span class="emoji" aria-hidden="true">🚚</span>
           <h3>Transport committee</h3>
-          <p>Coordinates rides and gets everyone’s luggage to the cabin.</p>
+          <p>Get everyone to the cabin safely and make the journey an adventure.</p>
           <a class="committee-link" href="committee.html?team=transport">View members<span class="sr-only"> · Transport committee</span></a>
         </article>
         <article class="card committee r" data-committee="lunch">
@@ -416,7 +423,7 @@
         <article class="card committee r" data-committee="dinner">
           <span class="emoji" aria-hidden="true">🍳</span>
           <h3>Dinner committee</h3>
-          <p>Plans the dinner menu, shops and runs the kitchen.</p>
+          <p>Speeches, music, flash mobs? The Dinner Committee decides.</p>
           <a class="committee-link" href="committee.html?team=dinner">View members<span class="sr-only"> · Dinner committee</span></a>
         </article>
         <article class="card committee r" data-committee="bar">
@@ -424,6 +431,24 @@
           <h3>Bar committee</h3>
           <p>Keeps the bar stocked and the glasses full.</p>
           <a class="committee-link" href="committee.html?team=bar">View members<span class="sr-only"> · Bar committee</span></a>
+        </article>
+        <article class="card committee r" data-committee="decoration">
+          <span class="emoji" aria-hidden="true">🎨</span>
+          <h3>Decoration committee</h3>
+          <p>Decorates the cabin and gets it ready for the party.</p>
+          <a class="committee-link" href="committee.html?team=decoration">View members<span class="sr-only"> · Decoration committee</span></a>
+        </article>
+        <article class="card committee r" data-committee="sauna">
+          <span class="emoji" aria-hidden="true">🧖</span>
+          <h3>Sauna committee</h3>
+          <p>Gets the sauna ready and coordinates sauna sessions.</p>
+          <a class="committee-link" href="committee.html?team=sauna">View members<span class="sr-only"> · Sauna committee</span></a>
+        </article>
+        <article class="card committee r" data-committee="quiz">
+          <span class="emoji" aria-hidden="true">🧠</span>
+          <h3>Quiz committee</h3>
+          <p>Writes the questions and hosts the cabin quiz.</p>
+          <a class="committee-link" href="committee.html?team=quiz">View members<span class="sr-only"> · Quiz committee</span></a>
         </article>
       </div>
     </div>
@@ -434,17 +459,16 @@
     <div class="wrap">
       <header class="pane-head r">
         <div class="num">04 / The boring stuff</div>
-        <h2>Practical Info</h2>
+        <h2 id="info-heading" tabindex="-1">Practical Info</h2>
         <p>We rent the cabin together and split the cost.</p>
       </header>
       <div class="info-grid">
-        <div class="card r"><h3>📍 Place</h3><p>Studenterhytta, Nordmarka, Oslo <span class="todo">[address / map link]</span></p></div>
-        <div class="card r"><h3>📅 When</h3><p><span class="todo">[Friday date + time] → [Sunday date + time]</span></p></div>
-        <div class="card r"><h3>🚇 Meeting point</h3><p><span class="todo">[e.g. Frognerseteren T-bane station, time]</span> – then we hike in together.</p></div>
-        <div class="card r"><h3>💸 Price</h3><p><span class="todo">[amount]</span> per person – covers the cabin <span class="todo">[and food?]</span></p></div>
-        <div class="card r"><h3>📱 Payment</h3><p>Vipps <span class="todo">[amount]</span> to <span class="todo">[name / number]</span> by <span class="todo">[deadline]</span>. Mark it “Herman 30”.</p></div>
+        <div class="card r"><h3>📍 Place</h3><p>Studenterhytta<br>Svartorseterveien 167, 0758 Oslo</p></div>
+        <div class="card r"><h3>📅 When</h3><p>January 9–10, 2027</p></div>
+        <div class="card r"><h3>🚇 Meeting point</h3><p>To be decided. We’ll meet at <time datetime="12:00">12:00 p.m.</time></p></div>
+        <div class="card r"><h3>💸 Price</h3><p>NOK 1,790 per person.</p></div>
+        <div class="card r"><h3>📱 RSVP and payment</h3><p>RSVP no later than <time datetime="2026-12-15">December 15, 2026</time>. Pay NOK 1,790 via Vipps to <strong>965 11 669</strong> by the same date. Mark the payment “Herman 30”.</p></div>
         <div class="card r"><h3>🎒 Bring</h3><p>Sleeping bag or sheets, indoor shoes, warm clothes, headlamp, <span class="todo">[…]</span></p></div>
-        <div class="card r"><h3>☎️ Contact</h3><p><span class="todo">[name + phone]</span></p></div>
       </div>
       <section class="info-block" aria-labelledby="films-title">
         <h3 id="films-title">Cabin Cinema</h3>
@@ -617,12 +641,27 @@
     <span class="crew-sunset-amber"></span>
   </div>
 </div>
-<div id="rizz-pop" hidden><iframe title="Hard Rizz" id="rizz-frame"></iframe></div>
+<div id="ski-descent" class="ski-descent" hidden role="dialog" aria-modal="true" aria-label="Skiing transition">
+  <div class="ski-hill" aria-hidden="true"></div>
+  <div class="ski-character" aria-hidden="true">
+    <span class="ski-tail"></span>
+    <span class="ski-body"></span>
+    <span class="ski-arm"></span>
+    <span class="ski-shorts"></span>
+    <span class="ski-leg ski-leg-back"></span>
+    <span class="ski-leg ski-leg-front"></span>
+    <span class="ski-runner ski-runner-back"></span>
+    <span class="ski-runner ski-runner-front"></span>
+    <img src="mickey-skier.png" alt="">
+  </div>
+  <div class="ski-impact" aria-hidden="true"></div>
+  <button class="ski-skip" type="button">Skip transition</button>
+</div>
 
 <script>
 (() => {
-  // ---- Set the trip start here (local time), e.g. "2027-03-12T16:00". Empty = "date TBA".
-  const TRIP_START = "";
+  // Noon in Oslo (CET).
+  const TRIP_START = "2027-01-09T12:00:00+01:00";
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const panes = [...document.querySelectorAll(".pane")];
@@ -636,6 +675,11 @@
   const app = document.getElementById("app");
   const videos = [...document.querySelectorAll(".film video")];
   let cur = -1, busy = false;
+  let selectedTransitionTab;
+  const tabTransitions = {
+    committees: async () => (await import("./crew-sunset.js")).playCrewSunset,
+    info: async () => (await import("./ski-descent.js")).playSkiDescent
+  };
 
   // ---------- Pane switching ----------
   function show(i) {
@@ -761,8 +805,11 @@
 
   async function go(i) {
     if (busy) return;
-    const enteringCrew = ids[i] === "committees";
-    if (reduce || i === cur || (cur < 0 && !enteringCrew)) return showFromHash(i);
+    const tab = ids[i];
+    const tabTransition = tabTransitions[tab];
+    const fromTabClick = selectedTransitionTab === tab;
+    selectedTransitionTab = undefined;
+    if (reduce || cur < 0 || i === cur || (tabTransition && !fromTabClick)) return showFromHash(i);
     const requestedHash = location.hash;
     busy = true; fx.classList.add("busy");
     if (ids[i] === "home") {
@@ -772,10 +819,10 @@
       if (location.hash.slice(1) !== ids[cur]) go(ids.indexOf(location.hash.slice(1)));
       return;
     }
-    if (enteringCrew) {
+    if (tabTransition) {
       try {
-        const { playCrewSunset } = await import("./crew-sunset.js");
-        await playCrewSunset(() => showFromHash(i));
+        const playTransition = await tabTransition();
+        await playTransition(() => showFromHash(i));
       } catch {
         showFromHash(i);
       } finally {
@@ -824,6 +871,15 @@
       document.getElementById("luggage").scrollIntoView();
     }
   }
+  for (const link of links) {
+    const tab = link.hash.slice(1);
+    if (!Object.hasOwn(tabTransitions, tab)) continue;
+    link.addEventListener("click", event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+          event.shiftKey || event.altKey || location.hash === link.hash) return;
+      selectedTransitionTab = tab;
+    });
+  }
   addEventListener("hashchange", () => go(fromHash()));
   const nav = i => {
     if (!busy && !document.documentElement.classList.contains("crew-warping") && i >= 0 && i < ids.length) {
@@ -841,7 +897,7 @@
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest("iframe, video")) nav(cur + (dx < 0 ? 1 : -1));
   }, { passive: true });
-  go(fromHash());
+  showFromHash(fromHash());
 
   // ---------- Countdown ----------
   const cd = document.getElementById("countdown");
@@ -883,9 +939,16 @@
   const egg = document.getElementById("egg");
   let taps = 0, timer;
   egg.addEventListener("click", () => {
-    taps++; clearTimeout(timer); timer = setTimeout(() => (taps = 0), 1500);
-    egg.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + taps * .06}) rotate(${taps % 2 ? -3 : 3}deg)` }, { transform: "scale(1)" }], { duration: 200 });
-    if (taps >= 5) location.href = "rizz.html";
+    clearTimeout(timer);
+    if (++taps === 5) {
+      taps = 0;
+      location.href = "rizz.html";
+      return;
+    }
+    timer = setTimeout(() => { taps = 0; }, 1500);
+    if (!reduce) {
+      egg.animate([{ transform: "scale(1)" }, { transform: `scale(${1 + taps * .06}) rotate(${taps % 2 ? -3 : 3}deg)` }, { transform: "scale(1)" }], { duration: 200 });
+    }
   });
 
 
@@ -953,38 +1016,6 @@
     setInterval(() => { if (!document.hidden && document.getElementById("music").classList.contains("active")) load(); }, 60000);
   })();
 
-  // ---------- Idle easter egg: after 1 minute without input, the rizz page takes over ----------
-  // Add ?idle=5 to the URL to test with 5 seconds.
-  const IDLE_MS = (Number(new URLSearchParams(location.search).get("idle")) || 60) * 1000;
-  const pop = document.getElementById("rizz-pop"), frame = document.getElementById("rizz-frame");
-  let idleTimer;
-  function armIdle() {
-    clearTimeout(idleTimer);
-    if (pop.hidden && videos.every(video => video.paused || video.ended)) idleTimer = setTimeout(openRizz, IDLE_MS);
-  }
-  function openRizz() {
-    frame.src = "rizz.html";
-    pop.hidden = false;
-    pop.animate([{ clipPath: "circle(0% at 50% 50%)", filter: "hue-rotate(0deg)" },
-                 { clipPath: "circle(75% at 50% 50%)", filter: "hue-rotate(360deg)" }],
-                { duration: 700, easing: "cubic-bezier(.7,0,.3,1)" });
-    frame.focus();
-  }
-  function closeRizz() {
-    pop.animate([{ clipPath: "circle(75% at 50% 50%)" }, { clipPath: "circle(0% at 50% 50%)" }],
-                { duration: 600, easing: "cubic-bezier(.7,0,.3,1)" }).onfinish = () => {
-      pop.hidden = true; frame.src = "about:blank"; armIdle();
-    };
-  }
-  addEventListener("message", e => {
-    if (e.source === frame.contentWindow && e.data && e.data.type === "rizz-escaped") closeRizz();
-  });
-  ["pointermove", "pointerdown", "keydown", "wheel", "touchstart", "scroll"].forEach(ev =>
-    addEventListener(ev, armIdle, { passive: true, capture: true }));
-  videos.forEach(video => {
-    ["play", "pause", "ended"].forEach(event => video.addEventListener(event, armIdle));
-  });
-  armIdle();
 })();
 </script>
 <div id="development-warp" class="development-warp" hidden aria-hidden="true">
