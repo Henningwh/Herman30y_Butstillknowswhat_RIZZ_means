@@ -114,15 +114,32 @@
 
   /* ---------- Agenda ---------- */
   .day + .day { margin-top: 18px; }
-  .day h3 { font-size: 24px; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
-  .day h3 small { font: 600 14px "Inter"; color: var(--muted); }
-  .slots { list-style: none; margin: 14px 0 0; padding: 0 0 0 22px; border-left: 2px solid var(--line); }
-  .slots li { position: relative; padding: 8px 0 14px; }
-  .slots li::before { content: ""; position: absolute; left: -29px; top: 14px; width: 12px; height: 12px; border-radius: 50%;
-                      background: var(--c1); box-shadow: 0 0 12px var(--c1); }
-  .day:nth-child(3n+2) .slots li::before { background: var(--c2); box-shadow: 0 0 12px var(--c2); }
-  .day:nth-child(3n+3) .slots li::before { background: var(--c3); box-shadow: 0 0 12px var(--c3); }
-  .slots time { font-family: "Unbounded"; font-size: 14px; color: var(--c1); display: block; }
+  .day h3 { font-size: clamp(20px, 4vw, 26px); margin: 0 0 18px; }
+  .slots { list-style: none; padding: 0; margin: 0; }
+  .slots li {
+    --slot-color: var(--c1);
+    display: grid; grid-template-columns: 168px 38px minmax(0, 1fr);
+    gap: 14px; align-items: center; padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .slots .slot-time { color: var(--slot-color); font: 600 14px/1.5 "Unbounded", sans-serif; }
+  .slots .slot-icon { font-size: 24px; text-align: center; }
+  .slots strong { font-size: 18px; }
+  .slots small { display: block; font-size: 15px; color: #d2cde8; }
+  .slots .evening { --slot-color: #ff91e0; }
+  .slots .headliner {
+    --slot-color: var(--c3); border: 1px solid #ffd23f55; border-radius: 16px;
+    padding: 20px 14px; margin: 6px -14px 0;
+    background: linear-gradient(110deg, #ffd23f18, #ff2bd625 55%, #7c5cff35);
+  }
+  .slots .headliner strong { color: var(--c3); font-family: "Unbounded", sans-serif; }
+  @media (max-width: 590px) {
+    .slots li { grid-template-columns: 32px minmax(0, 1fr); gap: 4px 12px; }
+    .slots .slot-time { grid-column: 2; }
+    .slots .slot-icon { grid-row: 1 / 3; }
+    .slots .slot-title { grid-column: 2; }
+    .slots strong { font-size: 16px; }
+  }
 
   /* ---------- Music ---------- */
   .music-card iframe { display: block; width: 100%; border: 0; border-radius: 14px; margin-top: 18px; }
@@ -358,14 +375,57 @@
       <div class="card day r">
         <h3>Saturday, January 9</h3>
         <ul class="slots">
-          <li><time datetime="2027-01-09T10:00+01:00">10:00</time>Meet up at Sørkedalen/Frognerseteren (depending on skiing).</li>
+          <li>
+            <span class="slot-time"><time datetime="2027-01-09T10:00+01:00">10:00</time></span>
+            <span class="slot-icon" aria-hidden="true">🧳</span>
+            <div class="slot-title"><strong>Bag drop and group departure</strong></div>
+          </li>
+          <li>
+            <span class="slot-time"><time datetime="2027-01-09T13:00+01:00">13:00</time>–<time datetime="2027-01-09T14:00+01:00">14:00</time></span>
+            <span class="slot-icon" aria-hidden="true">🛠️</span>
+            <div class="slot-title"><strong>Preparations by the committees</strong></div>
+          </li>
+          <li>
+            <span class="slot-time"><time datetime="2027-01-09T14:00+01:00">14:00</time></span>
+            <span class="slot-icon" aria-hidden="true">🥪</span>
+            <div class="slot-title"><strong>Lunch</strong></div>
+          </li>
+          <li>
+            <span class="slot-time"><time datetime="2027-01-09T15:00+01:00">15:00</time>–<time datetime="2027-01-09T16:30+01:00">16:30</time></span>
+            <span class="slot-icon" aria-hidden="true">🧖</span>
+            <div class="slot-title"><strong>Sauna and pre-party</strong></div>
+          </li>
+          <li>
+            <span class="slot-time"><time datetime="2027-01-09T16:30+01:00">16:30</time>–<time datetime="2027-01-09T17:30+01:00">17:30</time></span>
+            <span class="slot-icon" aria-hidden="true">✨</span>
+            <div class="slot-title"><strong>Time to get ready</strong><small>Feel free to put on your best outfit.</small></div>
+          </li>
+          <li class="evening">
+            <span class="slot-time"><time datetime="2027-01-09T17:30+01:00">17:30</time></span>
+            <span class="slot-icon" aria-hidden="true">🍽️</span>
+            <div class="slot-title"><strong>Dinner</strong></div>
+          </li>
+          <li class="evening">
+            <span class="slot-time"><time datetime="2027-01-09T21:00+01:00">21:00</time></span>
+            <span class="slot-icon" aria-hidden="true">🪩</span>
+            <div class="slot-title"><strong>Party</strong></div>
+          </li>
+          <li class="headliner">
+            <span class="slot-time"><time datetime="2027-01-09T23:00+01:00">23:00</time></span>
+            <span class="slot-icon" aria-hidden="true">🎤</span>
+            <div class="slot-title"><strong>Headliner</strong><small>Secret artist</small></div>
+          </li>
         </ul>
       </div>
 
       <div class="card day r">
         <h3>Sunday, January 10</h3>
         <ul class="slots">
-          <li><time datetime="2027-01-10T13:00+01:00">13:00</time>Departure from the cabin.</li>
+          <li>
+            <span class="slot-time"><time datetime="2027-01-10T13:00+01:00">13:00</time></span>
+            <span class="slot-icon" aria-hidden="true">🏡</span>
+            <div class="slot-title"><strong>Departure from the cabin</strong></div>
+          </li>
         </ul>
       </div>
     </div>
