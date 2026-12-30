@@ -77,11 +77,35 @@
   @keyframes flicker { 0%, 92%, 100% { opacity: 1; } 93% { opacity: .4; } 94% { opacity: 1; } 96% { opacity: .6; } }
   .hero-sub { font-size: clamp(18px, 2.6vw, 24px); color: var(--muted); margin: 0 0 24px; }
   .hero-date { font-weight: 700; margin: 0 0 12px; }
-  .countdown { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
-  .countdown div { background: var(--glass); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px;
-                   min-width: 76px; text-align: center; }
-  .countdown b { display: block; font-family: "Unbounded"; font-size: 28px; font-variant-numeric: tabular-nums; }
-  .countdown span { font-size: 11px; text-transform: uppercase; letter-spacing: .15em; color: var(--muted); }
+  .countdown {
+    width: min(100%, 520px); margin-bottom: 24px; padding: 14px 0 16px;
+    border: 1px solid #ffffff30; border-radius: 20px;
+    background: linear-gradient(110deg, #101428ec, #15102bec);
+    box-shadow: 0 12px 32px #0003, inset 0 1px 0 #ffffff15;
+  }
+  .countdown-label { margin: 0 16px 12px; font-size: 14px; color: #e4dff8; }
+  .countdown-units { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .countdown-units[hidden] { display: none; }
+  .countdown-unit { position: relative; text-align: center; min-width: 0; padding-bottom: 10px; }
+  .countdown-unit + .countdown-unit { border-left: 1px solid var(--line); }
+  .countdown-unit b {
+    display: block; color: var(--tone); font: 800 clamp(21px, 6.8vw, 36px)/1.2 "Unbounded", sans-serif;
+    font-variant-numeric: tabular-nums; text-shadow: 0 0 20px color-mix(in srgb, var(--tone) 28%, transparent);
+  }
+  .countdown-unit span { display: block; margin-top: 5px; font-size: 14px; color: #d3cfe5; }
+  .countdown-unit::after {
+    content: ""; position: absolute; bottom: 0; left: 18%; width: 64%; height: 3px;
+    border-radius: 3px; background: var(--tone); box-shadow: 0 0 10px var(--tone);
+  }
+  .countdown-unit:nth-child(1) { --tone: var(--c1); }
+  .countdown-unit:nth-child(2) { --tone: #b99aff; }
+  .countdown-unit:nth-child(3) { --tone: #ff83df; }
+  .countdown-unit:nth-child(4) { --tone: var(--c3); }
+  .countdown.finished .countdown-label { margin-bottom: 0; font-weight: 700; }
+  @media (max-width: 360px) {
+    .countdown-unit span { font-size: 12px; }
+    .countdown-label { margin-inline: 10px; font-size: 13px; }
+  }
   .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border-radius: 999px; border: 0;
          font: 700 16px "Inter"; color: #07070d; text-decoration: none; cursor: pointer;
          background: linear-gradient(90deg, var(--c1), var(--c2)); box-shadow: 0 0 30px rgba(51,225,255,.35);
@@ -308,7 +332,15 @@
         <button class="r hero-30" id="egg" type="button" aria-label="30">30</button>
         <p class="r hero-sub">Three decades. One cabin. Zero ragrets.</p>
         <p class="r hero-date">January 9–10, 2027</p>
-        <div class="r countdown" id="countdown"></div>
+        <div class="r countdown" id="countdown" role="timer" aria-labelledby="countdown-label">
+          <p class="countdown-label" id="countdown-label">Until we meet at 10:00 Oslo time</p>
+          <div class="countdown-units">
+            <div class="countdown-unit"><b>00</b><span>Days</span></div>
+            <div class="countdown-unit"><b>00</b><span>Hours</span></div>
+            <div class="countdown-unit"><b>00</b><span>Minutes</span></div>
+            <div class="countdown-unit"><b>00</b><span>Seconds</span></div>
+          </div>
+        </div>
         <div class="r"><a class="btn" href="#agenda">See the plan →</a></div>
       </div>
       <footer class="home-disclaimer">Please do not click the number 30 five times.</footer>
@@ -915,16 +947,35 @@
 
   // ---------- Countdown ----------
   const cd = document.getElementById("countdown");
+  const digits = cd.querySelectorAll("b");
+  const startTime = Date.parse(TRIP_START);
   function tick() {
-    const t = TRIP_START && new Date(TRIP_START) - Date.now();
-    if (!TRIP_START || isNaN(t)) { cd.innerHTML = '<div><b>TBA</b><span>date</span></div>'; return; }
-    if (t <= 0) { cd.innerHTML = '<div><b>NOW</b><span>it’s on</span></div>'; return; }
-    const parts = [[86400000, "days"], [3600000, "hours"], [60000, "min"], [1000, "sec"]];
-    let rest = t;
-    cd.innerHTML = parts.map(([ms, n]) => { const v = Math.floor(rest / ms); rest %= ms;
-      return `<div><b>${String(v).padStart(2, "0")}</b><span>${n}</span></div>`; }).join("");
+    const remaining = startTime - Date.now();
+    if (remaining <= 0) {
+      cd.querySelector(".countdown-units").hidden = true;
+      cd.classList.add("finished");
+      document.getElementById("countdown-label").textContent = "The trip has started!";
+      return;
+    }
+    const seconds = Math.ceil(remaining / 1000);
+    const values = [
+      Math.floor(seconds / 86400),
+      Math.floor(seconds / 3600) % 24,
+      Math.floor(seconds / 60) % 60,
+      seconds % 60
+    ];
+    digits.forEach((digit, index) => {
+      const value = String(values[index]).padStart(2, "0");
+      if (digit.textContent === value) return;
+      digit.textContent = value;
+      if (!reduce) {
+        digit.animate([{ opacity: 0.65, transform: "translateY(-3px)" }, { opacity: 1, transform: "none" }],
+                      { duration: 180, easing: "ease-out" });
+      }
+    });
+    setTimeout(tick, remaining % 1000 || 1000);
   }
-  tick(); if (TRIP_START) setInterval(tick, 1000);
+  tick();
 
   // ---------- Starfield ----------
   const c = document.getElementById("stars"), g = c.getContext("2d");
