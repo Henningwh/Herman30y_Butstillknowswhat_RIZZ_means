@@ -321,34 +321,19 @@
       <header class="pane-head r">
         <div class="num">01 / The plan</div>
         <h2>Agenda</h2>
-        <p>Rough plan. Times are cabin times, i.e. approximate.</p>
       </header>
 
       <div class="card day r">
-        <h3>Friday <small class="todo">[date]</small></h3>
+        <h3>Saturday, January 9</h3>
         <ul class="slots">
-          <li><time>16:00</time>Meet at <span class="todo">[meeting point]</span>, hike in</li>
-          <li><time>18:00</time>Arrive, check in, light the fire</li>
-          <li><time>20:00</time>Dinner – <span class="todo">[committee]</span></li>
-          <li><time>22:00</time><span class="todo">[activity]</span></li>
+          <li><time datetime="2027-01-09T10:00+01:00">10:00</time>Meet up at Sørkedalen/Frognerseteren (depending on skiing).</li>
         </ul>
       </div>
 
       <div class="card day r">
-        <h3>Saturday <small class="todo">[date]</small></h3>
+        <h3>Sunday, January 10</h3>
         <ul class="slots">
-          <li><time>10:00</time>Breakfast</li>
-          <li><time>12:00</time><span class="todo">[daytime activity]</span></li>
-          <li><time>19:00</time>Birthday dinner &amp; speeches</li>
-          <li><time>22:00</time>Party</li>
-        </ul>
-      </div>
-
-      <div class="card day r">
-        <h3>Sunday <small class="todo">[date]</small></h3>
-        <ul class="slots">
-          <li><time>10:00</time>Breakfast &amp; cleaning</li>
-          <li><time>13:00</time>Check out, hike down</li>
+          <li><time datetime="2027-01-10T13:00+01:00">13:00</time>Departure from the cabin.</li>
         </ul>
       </div>
     </div>
@@ -483,7 +468,7 @@
       <div class="info-grid">
         <div class="card r"><h3>📍 Place</h3><p>Studenterhytta<br>Svartorseterveien 167, 0758 Oslo</p></div>
         <div class="card r"><h3>📅 When</h3><p>January 9–10, 2027</p></div>
-        <div class="card r"><h3>🚇 Meeting point</h3><p>To be decided. We’ll meet at <time datetime="12:00">12:00 p.m.</time></p></div>
+        <div class="card r"><h3>🚇 Meeting point</h3><p>Sørkedalen or Frognerseteren, depending on skiing conditions. We’ll meet at <time datetime="10:00">10:00 a.m.</time></p></div>
         <div class="card r"><h3>💸 Price</h3><p>NOK 1,790 per person.</p></div>
         <div class="card r"><h3>📱 RSVP and payment</h3><p>RSVP no later than <time datetime="2026-12-15">December 15, 2026</time>. Pay NOK 1,790 via Vipps to <strong>965 11 669</strong> by the same date. Mark the payment “Herman 30”.</p></div>
         <div class="card pay r" id="pay" hidden>
@@ -689,8 +674,8 @@
 
 <script>
 (() => {
-  // Noon in Oslo (CET).
-  const TRIP_START = "2027-01-09T12:00:00+01:00";
+  // 10:00 in Oslo (CET).
+  const TRIP_START = "2027-01-09T10:00:00+01:00";
 
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const panes = [...document.querySelectorAll(".pane")];
